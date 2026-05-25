@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Arma3 Mod 小商店 | 多语言数字商品</title>
+    <!-- 引入您的PayPal SDK (第1部分代码，放在head中，每页一次) -->
+    <script 
+        src="https://www.paypal.com/sdk/js?client-id=BAAxtNEdqwVLgr7lYcJMCxaNsAuvTBSwhoavrbuKAweu-4pCxSpibBeZTZ-EL5EjUPcVZgAnbYYTE4YanE&components=hosted-buttons&disable-funding=venmo&currency=USD">
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: #f9fafc;
+            color: #1e293b;
+            line-height: 1.4;
+        }
+
+        /* 简约容器 */
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* 头部区域：右上角语言切换 + 标题行自适应 */
+        .top-bar {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 16px 0 8px 0;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .language-switcher {
+            display: flex;
+            gap: 10px;
+            background: #ffffffcc;
+            backdrop-filter: blur(4px);
+            padding: 6px 14px;
+            border-radius: 60px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+        }
+        .lang-btn {
+            background: transparent;
+            border: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            padding: 6px 12px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #334155;
+            font-family: inherit;
+        }
+        .lang-btn:hover {
+            background: #eef2ff;
+            color: #1e40af;
+        }
+        .lang-btn.active {
+            background: #1e293b;
+            color: white;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+
+        /* 横幅图片区域 */
+        .hero-banner {
+            width: 100%;
+            margin-top: 0;
+            margin-bottom: 2rem;
+            border-radius: 0 0 28px 28px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            background: #eef2ff;
+        }
+        .hero-banner img {
+            width: 100%;
+            height: auto;
+            display: block;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        /* 简约头部 + 商店标题 */
+        .shop-header {
+            text-align: center;
+            margin: 20px 0 20px 0;
+        }
+        .shop-header h1 {
+            font-size: 1.9rem;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            background: linear-gradient(135deg, #1e293b, #2d3a4e);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .shop-header p {
+            color: #5b6e8c;
+            margin-top: 8px;
+            font-size: 1rem;
+        }
+
+        /* 商品卡片 — 简约大气 */
+        .product-card {
+            max-width: 520px;
+            margin: 1.5rem auto 3rem auto;
+            background: #ffffff;
+            border-radius: 36px;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0,0,0,0.02);
+            overflow: hidden;
+            transition: all 0.2s ease;
+            border: 1px solid #f0f2f5;
+        }
+
+        .product-image {
+            background: #f8fafd;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 32px 24px 16px 24px;
+            border-bottom: 1px solid #edf2f7;
+        }
+        .product-image img {
+            max-width: 85%;
+            height: auto;
+            border-radius: 24px;
+            box-shadow: 0 12px 22px -8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s;
+        }
+        .product-image img:hover {
+            transform: scale(1.01);
+        }
+
+        .product-info {
+            padding: 28px 28px 36px;
+        }
+        .product-title {
+            font-size: 1.9rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            color: #0f172a;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .product-badge {
+            background: #eef2ff;
+            font-size: 0.75rem;
+            font-weight: 500;
+            padding: 4px 12px;
+            border-radius: 40px;
+            color: #2c4c9e;
+        }
+        .product-description {
+            color: #334155;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin: 18px 0 24px 0;
+            border-left: 3px solid #d9e2ef;
+            padding-left: 16px;
+        }
+        .price-tag {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin-bottom: 28px;
+            border-bottom: 1px dashed #e2e8f0;
+            padding-bottom: 16px;
+        }
+        .price-currency {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: #2c3e66;
+        }
+        .price-amount {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: -1px;
+        }
+        .price-suffix {
+            font-size: 1rem;
+            font-weight: 400;
+            color: #5b6e8c;
+            margin-left: 6px;
+        }
+
+        /* PayPal 按钮容器区域 */
+        .paypal-section {
+            margin-top: 8px;
+            background: #ffffff;
+            border-radius: 28px;
+            padding: 8px 0 4px 0;
+        }
+        .paypal-note {
+            font-size: 0.7rem;
+            color: #7e8aa8;
+            text-align: center;
+            margin-top: 18px;
+            letter-spacing: 0.2px;
+        }
+
+        /* 脚注 */
+        .footer-note {
+            text-align: center;
+            margin: 48px auto 40px;
+            font-size: 0.8rem;
+            color: #8b9ab0;
+            border-top: 1px solid #e9edf2;
+            padding-top: 28px;
+            max-width: 500px;
+        }
+        .footer-note a {
+            color: #4f6f9f;
+            text-decoration: none;
+        }
+
+        /* 移动端微调 */
+        @media (max-width: 640px) {
+            .container {
+                padding: 0 16px;
+            }
+            .top-bar {
+                padding: 12px 0 4px;
+            }
+            .language-switcher {
+                padding: 4px 10px;
+                gap: 5px;
+            }
+            .lang-btn {
+                padding: 4px 8px;
+                font-size: 0.75rem;
+            }
+            .product-card {
+                margin: 1rem auto 2rem;
+            }
+            .product-title {
+                font-size: 1.6rem;
+            }
+            .price-amount {
+                font-size: 2.2rem;
+            }
+            .product-info {
+                padding: 20px 20px 32px;
+            }
+            .hero-banner {
+                border-radius: 0 0 24px 24px;
+            }
+            .shop-header h1 {
+                font-size: 1.6rem;
+            }
+        }
+
+        .paypal-placeholder {
+            min-height: 70px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- 右上角语言切换栏 -->
+    <div class="top-bar">
+        <div class="language-switcher">
+            <button class="lang-btn" data-lang="zh">中文</button>
+            <button class="lang-btn" data-lang="en">English</button>
+            <button class="lang-btn" data-lang="fr">Français</button>
+            <button class="lang-btn" data-lang="de">Deutsch</button>
+            <button class="lang-btn" data-lang="ru">Русский</button>
+        </div>
+    </div>
+
+    <!-- 页面上方横幅图片 (图床) -->
+    <div class="hero-banner">
+        <img src="https://img.cdn1.vip/i/6a146f5e869ef_1779724126.webp" 
+             alt="Store Banner - Arma3 Mods"
+             loading="eager"
+             onerror="this.onerror=null; this.src='https://placehold.co/1200x400/eef2ff/1e293b?text=Banner+Image'">
+    </div>
+
+    <!-- 动态商店标题区域：多语言动态内容 -->
+    <div class="shop-header">
+        <h1 id="shop-title">⚡ 简易数字商店</h1>
+        <p id="shop-subtitle">安全支付 · 即刻获取模组授权</p>
+    </div>
+
+    <!-- 商品卡片: 仅展示一个商品 Arma3 Head Mod -->
+    <div class="product-card">
+        <div class="product-image">
+            <img src="https://img.cdn1.vip/i/6a146f200e52f_1779724064.webp" 
+                 alt="Arma3 Head Mod 商品展示图"
+                 onerror="this.onerror=null; this.src='https://placehold.co/400x400/d9e2ef/2c3e66?text=Arma3+Mod'">
+        </div>
+        <div class="product-info">
+            <div class="product-title">
+                <span id="product-name">Arma3 Head Mod</span>
+                <span class="product-badge" id="product-badge">热门模组</span>
+            </div>
+            <div class="product-description" id="product-desc">
+                为 Arma 3 量身打造的高级头部模型 / 角色细节增强模组，提升游戏真实度与自定义体验。购买后自动发送模组文件与安装指南 (PayPal 支付后发至邮箱)。
+            </div>
+            <div class="price-tag">
+                <span class="price-currency">$</span>
+                <span class="price-amount">3</span>
+                <span class="price-suffix" id="price-suffix">USD</span>
+            </div>
+            <!-- PayPal 容器区 按照给定的第2部分代码 -->
+            <div class="paypal-section">
+                <div id="paypal-container-VUSNU5GA7UCH8"></div>
+                <div class="paypal-note" id="paypal-note-text">
+                    🔒 安全支付 via PayPal · 加密交易
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-note" id="footer-text">
+        🎮 数字商品即时交付 | 请联系: <a href="mailto:support@armamodshop.com">support@armamodshop.com</a><br>
+        ⚡ GitHub Pages 静态商店 · 简约可靠
+    </div>
+</div>
+
+<!-- 多语言文本映射库 (中/英/法/德/俄) -->
+<script>
+    const translations = {
+        zh: {
+            shopTitle: "⚡ 简易数字商店",
+            shopSubtitle: "安全支付 · 即刻获取模组授权",
+            productName: "Arma3 Head Mod",
+            productBadge: "热门模组",
+            productDesc: "为 Arma 3 量身打造的高级头部模型 / 角色细节增强模组，提升游戏真实度与自定义体验。购买后自动发送模组文件与安装指南 (PayPal 支付后发至邮箱)。",
+            priceSuffix: "USD",
+            paypalNote: "🔒 安全支付 via PayPal · 加密交易",
+            footer: "🎮 数字商品即时交付 | 请联系: ",
+            footerEmailText: "support@armamodshop.com",
+            footerEnd: "⚡ GitHub Pages 静态商店 · 简约可靠"
+        },
+        en: {
+            shopTitle: "⚡ Simple Digital Store",
+            shopSubtitle: "Secure Payment · Get Mod License Instantly",
+            productName: "Arma3 Head Mod",
+            productBadge: "Trending Mod",
+            productDesc: "Premium head model / character detail enhancement mod for Arma 3, boosting realism and customization. Mod files & guide sent automatically after PayPal payment.",
+            priceSuffix: "USD",
+            paypalNote: "🔒 Secure checkout via PayPal · Encrypted transaction",
+            footer: "🎮 Digital delivery instantly | Contact: ",
+            footerEmailText: "support@armamodshop.com",
+            footerEnd: "⚡ GitHub Pages Static Store · Simple & Reliable"
+        },
+        fr: {
+            shopTitle: "⚡ Boutique Numérique Simple",
+            shopSubtitle: "Paiement sécurisé · Obtenez la licence du mod instantanément",
+            productName: "Arma3 Head Mod",
+            productBadge: "Mod Tendance",
+            productDesc: "Modèle de tête premium / amélioration des détails du personnage pour Arma 3, boostant le réalisme et la personnalisation. Fichiers et guide envoyés après paiement PayPal.",
+            priceSuffix: "USD",
+            paypalNote: "🔒 Paiement sécurisé via PayPal · Transaction cryptée",
+            footer: "🎮 Livraison numérique instantanée | Contact : ",
+            footerEmailText: "support@armamodshop.com",
+            footerEnd: "⚡ Boutique statique GitHub Pages · Simple et fiable"
+        },
+        de: {
+            shopTitle: "⚡ Einfacher Digitaler Shop",
+            shopSubtitle: "Sichere Zahlung · Mod-Lizenz sofort erhalten",
+            productName: "Arma3 Head Mod",
+            productBadge: "Angesagter Mod",
+            productDesc: "Premium-Kopfmodell / Charakterdetail-Verbesserung für Arma 3, verbessert Realismus und Individualisierung. Mod-Dateien und Anleitung werden nach PayPal-Zahlung gesendet.",
+            priceSuffix: "USD",
+            paypalNote: "🔒 Sichere Zahlung über PayPal · Verschlüsselte Transaktion",
+            footer: "🎮 Sofortige digitale Lieferung | Kontakt: ",
+            footerEmailText: "support@armamodshop.com",
+            footerEnd: "⚡ GitHub Pages Statischer Shop · Einfach & Zuverlässig"
+        },
+        ru: {
+            shopTitle: "⚡ Простой цифровой магазин",
+            shopSubtitle: "Безопасная оплата · Получите лицензию на мод мгновенно",
+            productName: "Arma3 Head Mod",
+            productBadge: "Популярный мод",
+            productDesc: "Премиум модель головы / улучшение детализации персонажа для Arma 3, повышает реализм и кастомизацию. Файлы мода и руководство отправляются после оплаты через PayPal.",
+            priceSuffix: "USD",
+            paypalNote: "🔒 Безопасная оплата через PayPal · Зашифрованная транзакция",
+            footer: "🎮 Мгновенная цифровая доставка | Свяжитесь с нами: ",
+            footerEmailText: "support@armamodshop.com",
+            footerEnd: "⚡ Статический магазин на GitHub Pages · Просто и надежно"
+        }
+    };
+
+    let currentLang = 'zh';   // 默认中文
+
+    // 获取多语言dom元素
+    const shopTitleEl = document.getElementById('shop-title');
+    const shopSubtitleEl = document.getElementById('shop-subtitle');
+    const productNameEl = document.getElementById('product-name');
+    const productBadgeEl = document.getElementById('product-badge');
+    const productDescEl = document.getElementById('product-desc');
+    const priceSuffixEl = document.getElementById('price-suffix');
+    const paypalNoteEl = document.getElementById('paypal-note-text');
+    const footerTextEl = document.getElementById('footer-text');
+
+    // 应用语言
+    function applyLanguage(lang) {
+        const t = translations[lang];
+        if (!t) return;
+        // 更新店铺标题区域
+        if (shopTitleEl) shopTitleEl.innerText = t.shopTitle;
+        if (shopSubtitleEl) shopSubtitleEl.innerText = t.shopSubtitle;
+        if (productNameEl) productNameEl.innerText = t.productName;
+        if (productBadgeEl) productBadgeEl.innerText = t.productBadge;
+        if (productDescEl) productDescEl.innerText = t.productDesc;
+        if (priceSuffixEl) priceSuffixEl.innerText = t.priceSuffix;
+        if (paypalNoteEl) paypalNoteEl.innerHTML = t.paypalNote;
+        // 更新脚注 (保留邮件链接同时更新周围文本)
+        if (footerTextEl) {
+            // 为了避免破坏邮件链接，重新构建footer内容
+            footerTextEl.innerHTML = `${t.footer} <a href="mailto:support@armamodshop.com">${t.footerEmailText}</a><br>${t.footerEnd}`;
+        }
+        // 更新活动按钮样式
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            if (btn.getAttribute('data-lang') === lang) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+        // 保存当前语言到 localStorage (可选)
+        localStorage.setItem('store_language', lang);
+    }
+
+    // 切换语言处理
+    function setLanguage(lang) {
+        if (!translations[lang]) return;
+        currentLang = lang;
+        applyLanguage(currentLang);
+    }
+
+    // 监听语言按钮点击
+    const langBtns = document.querySelectorAll('.lang-btn');
+    langBtns.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const langCode = btn.getAttribute('data-lang');
+            if (langCode) {
+                setLanguage(langCode);
+            }
+        });
+    });
+
+    // 初始化: 优先从localStorage读取保存的语言，默认中文
+    const savedLang = localStorage.getItem('store_language');
+    if (savedLang && translations[savedLang]) {
+        currentLang = savedLang;
+    } else {
+        // 也可以尝试浏览器语言，但简单起见使用中文默认
+        currentLang = 'zh';
+    }
+    applyLanguage(currentLang);
+</script>
+
+<!-- PayPal 托管按钮渲染脚本 (第2部分代码) -->
+<script>
+    (function() {
+        // 确保 paypal.HostedButtons 可用，并处理渲染 (和语言无关，保持不变)
+        function renderPayPalButton() {
+            if (typeof paypal !== 'undefined' && paypal.HostedButtons && typeof paypal.HostedButtons === 'function') {
+                try {
+                    paypal.HostedButtons({
+                        hostedButtonId: "VUSNU5GA7UCH8",
+                    }).render("#paypal-container-VUSNU5GA7UCH8");
+                    console.log("PayPal 托管按钮渲染成功 (ID: VUSNU5GA7UCH8)");
+                } catch (err) {
+                    console.error("PayPal 按钮渲染错误: ", err);
+                    const container = document.getElementById("paypal-container-VUSNU5GA7UCH8");
+                    if (container) {
+                        container.innerHTML = '<div style="background:#fef2e8; border-radius:48px; padding:12px; text-align:center; font-size:0.85rem; color:#b45309;">⚠️ 加载付款按钮时出现问题，请刷新页面或联系支持。PayPal 暂不可用。</div>';
+                    }
+                }
+            } else {
+                console.warn("PayPal SDK 未就绪，等待重试...");
+                setTimeout(renderPayPalButton, 500);
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', renderPayPalButton);
+        } else {
+            renderPayPalButton();
+        }
+    })();
+</script>
+
+<noscript>
+    <div style="text-align:center; background:#ffe6e6; padding:12px; margin-top:20px;">
+        Your browser does not support JavaScript. Please enable it to use PayPal payment.
+    </div>
+</noscript>
+</body>
+</html>
